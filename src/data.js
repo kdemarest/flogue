@@ -117,7 +117,7 @@ class ClipRect {
 	}
 };
 
-let IMG_BASE = 'http://localhost:8080/tiles/';
+let IMG_BASE = '../tiles/';	// relative to the pages in src/, so it runs from any server and port
 
 // If you change this, you must also chance the .css class .tile
 let MapVisDefault = 8;	// The vision distance used when actually drawing your map display, casting light etc.

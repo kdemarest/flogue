@@ -16,11 +16,10 @@ async function main() {
 		return user;
 	}
 
-	function startGame( config, user ) {
-		let startingDepth  = config.startingDepth || 0;
-		let playerTypeId   = config.playerTypeId || 'player';
-		let playerMarkerId = config.playerMarkerId || 'playerStartHere';
-
+	// The screen and input: made once. Each game (the tests start one per test) only points them at
+	// its player; made per game, they piled up: buttons, key and resize handlers, and (in startGame)
+	// narrative recipients delivering every message once per game played.
+	function createGui( config, user ) {
 		let gui = Gui.createManager( ()=>user.entity );
 		gui.create( function() {
 			this.add('full',new ViewFull('#guiControls','#guiMain'));
@@ -44,6 +43,15 @@ async function main() {
 
 		user.commandHandler = new UserCommandHandler(user,gui.view.inventory,gui.view.range);
 
+		$( window ).resize( () => { guiMessage('resize'); });
+		Gui.keyHandler.add( 'main', user.onEvent.bind(user) );
+	}
+
+	function startGame( config, user ) {
+		let startingDepth  = config.startingDepth || 0;
+		let playerTypeId   = config.playerTypeId || 'player';
+		let playerMarkerId = config.playerMarkerId || 'playerStartHere';
+
 		let planList  = new PlanList(PlanData)
 		let world     = new World(planList);
 		let themeId   = config.themeId || world.plan.findFirst(plan=>plan.depth==startingDepth).themeId;
@@ -61,11 +69,16 @@ async function main() {
 		let startPos = area.map.pickPosToStartGame(playerMarkerId);
 		user.entity.requestGateTo(area,...startPos);
 		area.underConstruction = false;
-		Narrative.addRecipient(
-			() => user.entity,
-			(observer,entity) => !observer ? true : observer.canPerceiveEntity(entity),
-			(message,history) => guiMessage('receive',history,'narrative')
-		);
+		// Once, and only once there is a player: building the world tells things, and the recipient
+		// reads the player. The tests' later games reuse it.
+		if( !user.narrativeRecipientAdded ) {
+			Narrative.addRecipient(
+				() => user.entity,
+				(observer,entity) => !observer ? true : observer.canPerceiveEntity(entity),
+				(message,history) => guiMessage('receive',history,'narrative')
+			);
+			user.narrativeRecipientAdded = true;
+		}
 		world.userList.push(user);
 		user.world = world;
 
@@ -76,11 +89,9 @@ async function main() {
 		let scene = new Scene();
 		guiMessage( 'scene', scene );
 		$('#guiLoading').hide();
-		$( window ).resize( () => { guiMessage('resize'); });
 		$('#guiMain').show();
 		tell([user.entity,null,"Welcome to Flogue! Use the arrow keys to move, and '.' to wait."]);
 		guiMessage('resize');
-		Gui.keyHandler.add( 'main', user.onEvent.bind(user) );
 		guiMessage( 'start2DEngine' );
 	}
 
@@ -109,6 +120,9 @@ async function main() {
 
 	Time.sim = new Time.TimeKeeper();
 	let user = userCreate( new HumanUser() );
+	// The tests (tester.js) start a fresh game for each test through this.
+	user.startGame = config => startGame( config, user );
 
+	createGui( game.config, user );
 	startGame( game.config, user );
 }

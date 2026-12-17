@@ -4158,6 +4158,7 @@ class Entity {
 
 		DeedManager.tick720( this, dt720 );
 
+		let visibilityCalculated = false;
 		if( this.actionLeft720 <= 0 ) {
 			if( this.area.thinkClip.contains(this.x,this.y) ) {
 				if( this.isUser ) {
@@ -4166,6 +4167,7 @@ class Entity {
 				// We might be able to move this to happen when they enter a tile
 				// instead of every time they think. Might be faster.
 				this.calculateVisbility();
+				visibilityCalculated = true;
 				this.think();
 				this.act();
 				let timeCost720 = this.commandSpeed<=0 ? 0 : Time.to720(1/this.commandSpeed);
@@ -4189,11 +4191,12 @@ class Entity {
 			}
 		}
 
-		if( this.isUser ) {
+		if( this.isUser && !visibilityCalculated ) {
 			// This is a bit of hack at the moment, just to make sure the user always has
 			// a cached visibility.
 			// If the user didn't act this tick, but other things made visibility change a lot
 			// then we need to recalc it so the player can see what is going on.
+			// (Skipped when it was just calculated above: an idle player got it twice a frame.)
 			this.calculateVisbility();
 		}
 	}

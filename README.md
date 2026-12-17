@@ -122,3 +122,8 @@ In Terminal
 * In /flogue/monet run "nodemon app.js"
 * In /flogue run "http-server ./"
 * In browser visit http://localhost:8080/src/index.html
+
+# Placeholder art
+Images the game asks for but no art exists yet are copies of `tiles/gui/missing.png` (magenta and black
+with a white X, source `tsrc/gui/missing.png`), so they show in play. Replace the file with real art; no
+code change needed. To list them: `for f in $(find tiles -name '*.png'); do cmp -s $f tiles/gui/missing.png && echo $f; done`

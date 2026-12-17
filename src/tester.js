@@ -174,7 +174,7 @@ class Test {
 
 		try {
 			let config = {
-				depth:			test.depth,
+				startingDepth:	test.depth,
 				themeId:		test.themeId,
 				playerTypeId:	'player',
 				playerMarkerId:	test.player.atMarker
@@ -248,12 +248,6 @@ class TestManager {
 			if( !this.entryFilter(entry) ) {
 				return;
 			}
-			if( entry.success ) {
-				this.okCount++;
-			}
-			else {
-				this.failCount++;
-			}
 			s += entry.success ? 'OK  ' : '<b>FAIL<b>';
 			s += ' '+entry.testId+' @'+entry.time+' '+entry.message;
 			if( entry.exception ) {
@@ -273,6 +267,13 @@ class TestManager {
 			console.assert(entry.success !== undefined && typeof entry.success === 'boolean');
 			entry.testId = result.testId;
 			this.entryList.push(entry);
+			// Counted here, once per entry: show() redraws them all each time, so it can't count.
+			if( entry.success ) {
+				this.okCount++;
+			}
+			else {
+				this.failCount++;
+			}
 		});
 		this.show();
 		this.updateStatus();

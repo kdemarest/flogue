@@ -7,6 +7,8 @@ class ViewStatus extends ViewObserver {
 		$(this.divId).empty();
 		this.slotList = [];
 		this.slotMax = 10;
+		// Five times a second, like ViewInfo: it was every frame, with a 500 ms timer per bar each time.
+		this.refreshTimer = new Time.TimerSimple( 0.2, ()=>this.dirty=true );
 	}
 
 	message(msg,payload) {
@@ -23,7 +25,7 @@ class ViewStatus extends ViewObserver {
 	}
 
 	tick(dt) {
-		this.dirty = true;
+		this.refreshTimer.tick(dt);
 	}
 
 	render() {
@@ -99,8 +101,15 @@ class ViewStatus extends ViewObserver {
 			let colorHurt = '#c54';
 			let colorPoison = '#a6a939';
 			let color = entity.hasDeed(deed=>deed.damageType==DamageType.POISON) ? colorPoison : ( hurt ? colorHurt : colorNormal );
+			if( slot.shownHealth === entity.health && slot.shownHealthMax === entity.healthMax && slot.shownColor === color && slot.shownName === entity.name ) {
+				return;
+			}
 			showHealthBar( slot, entity.health, slot.entityLastHealth, entity.healthMax, entity.name, color );
 			slot.entityLastHealth = entity.health;
+			slot.shownHealth = entity.health;
+			slot.shownHealthMax = entity.healthMax;
+			slot.shownColor = color;
+			slot.shownName = entity.name;
 		});
 	}
 }

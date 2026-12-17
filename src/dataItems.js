@@ -959,7 +959,7 @@ const StuffVarietyList = ({ //Type.establish('StuffVariety',{},{
 		mineSpeed: 0.2,
 		isShovel: true,
 		effects: { eInert: EffectTypeList.eInert},
-		img: 'item/tool/shovel.png'
+		img: 'item/stuff/shovel.png'
 	},
 	"wood":				{ rarity: 0.6, matter: 'wood', xPrice:  0.1, isWood: 1 },
 	"leather":			{ rarity: 0.6, matter: 'leather', xPrice:  0.1, isLeather: 1, recipe: 'part isAnimal isSkin' },
@@ -1410,7 +1410,7 @@ let ItemTypeList = {
 		lightDestroys: 3,
 		isDecor: true,
 		sign: "Sinister anti-light plagues this unsettling rift in reality.",
-		img: "terrain/fontDeep.png"
+		img: "dc-dngn/mana/fontDeep.png"
 	},
 // ORE VEINS
 	"vein":    {

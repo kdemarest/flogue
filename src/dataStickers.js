@@ -11,7 +11,7 @@ let StickerList = Type.establish( 'Sticker', {}, {
 	unvisitedMap: { img: "gui/mapUnvisited.png" },
 	invUnmarked: { img: "gui/icons/unmarked.png" },
 	invMarked: { img: "gui/icons/marked.png" },
-	invAll: { img: "gui/icons/all.png", icon: 'all.png' },
+	invAll: { img: "gui/icons/all.png", icon: 'gui/icons/all.png' },
 	oreChaff: { img: "ore/oreChaff.png", scale: 0.3, xAnchor: 0.5, yAnchor: 0.5 },
 	bloodRed: { img: "dc-misc/bloodRed.png" },
 	bloodGreen: { img: "dc-misc/bloodGreen.png" },

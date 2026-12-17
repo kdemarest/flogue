@@ -191,7 +191,15 @@ class Anim {
 	}
 
 	get spritesAlive() {
-		return this.spriteCache.reduce( (total,sprite) => total + (sprite.dead ? 0 : 1) );
+		// Was a reduce with no starting value: it began with a sprite, became a string and never
+		// reached 0, so animations waiting for their sprites to die ran (and allocated) forever.
+		let alive = 0;
+		for( let i=0 ; i<this.spriteCache.length ; ++i ) {
+			if( !this.spriteCache[i].dead ) {
+				++alive;
+			}
+		}
+		return alive;
 	}
 
 	makeSpriteId() {

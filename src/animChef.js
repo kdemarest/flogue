@@ -3,7 +3,8 @@ Module.add('animHelpers',function() {
 
 
 Anim.Duration = {
-	untilAllDead: a => a.spritesMade && a.spritesAlive==0,
+	// Anim.tick ends an animation only when its duration function returns 'die'.
+	untilAllDead: a => a.spritesMade && a.spritesAlive==0 ? 'die' : null,
 };
 
 Anim.FloatUp = function(delayId,follow,icon,duration=0.4) {

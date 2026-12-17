@@ -147,7 +147,7 @@ TestList.runAllEffects = {
 		if( entity.id === helper.player.id ) {
 			let effect = Object.assign( {}, EffectTypeList[helper.effectTypeId] );
 			helper.effect = effect;
-			helper.target = (effect.isHarm || effect.isDeb) ? helper.enemy : helper.player;
+			helper.target = (effect.isHarm || effect.isDeb) ? helper.enemy : (helper.subject || helper.player);
 			helper.effectOp = OpTypeHash[effect.op];
 			console.assert( helper.effectOp );
 			helper.effectStat = effect.stat;
@@ -176,6 +176,10 @@ TestList.runAllEffects = {
 		if( helper.enemy ) {
 			helper.enemy.testerDestroying = true;
 		}
+		if( helper.subject ) {
+			helper.subject.testerDestroying = true;
+			helper.subject = null;
+		}
 
 		// Doing this tests onEnd
 		DeedManager.end( deed => deed.target.id === helper.player.id );
@@ -189,6 +193,16 @@ TestList.runAllEffects = {
 		helper.makeFreshPlayer();
 
 		helper.enemy = helper.makeEnemy( 'goblin', 'topLeft' );
+
+		// An immunity the player already has can't show a change (players, like most creatures, are
+		// immune to water), so give it to a creature without it: brassamatons are vulnerable to water.
+		let effect = EffectTypeList[helper.effectTypeId];
+		if( effect.stat === 'immune' && String.arIncludes(helper.player.immune, effect.value) ) {
+			helper.subject = helper.makeEnemy( 'brassamaton', 'bottomRight' );
+			if( String.arIncludes(helper.subject.immune, effect.value) ) {
+				throw new Error('runAllEffects: '+helper.effectTypeId+' needs a creature not immune to '+effect.value+', but brassamaton is too');
+			}
+		}
 	},
 	check(result,helper) {
 		result.resolved = helper.done;

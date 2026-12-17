@@ -65,8 +65,12 @@ class World {
 		let dt720 = Math.min( dtWall720, this._timeFund720 );
 		this._timeFund720 -= dt720;
 
+		// Only the player's area and those joined to it by gates (setTickingAreas); every area ever
+		// visited used to tick every frame, so the cost grew with each level visited.
 		this.traverse( area => {
-			area.tick720( dt720, dtWall720 );
+			if( area.isTicking ) {
+				area.tick720( dt720, dtWall720 );
+			}
 		});
 
 		// This goes last because it includes gui render.

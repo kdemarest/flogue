@@ -312,7 +312,7 @@ class ViewExperience extends ViewObserver {
 			if( entity.jobId ) {
 				s += ' the '+String.capitalize(entity.jobId);
 			}
-			$(this.divId).show().html(prefix+'<span class="monName monColor">'+s+'</span>');
+			Gui.cachedRenderDiv( this.divId, prefix+'<span class="monName monColor">'+s+'</span>' );
 			return;
 		}
 
@@ -331,7 +331,8 @@ class ViewExperience extends ViewObserver {
 				this.experience = entity.experience;
 			}
 		}
-		$(this.divId).show().html(prefix+level+exp);
+		// Rendered every frame, so the DOM only when the text changed (it replaced the HTML each frame).
+		Gui.cachedRenderDiv( this.divId, prefix+level+exp );
 	}
 }
 
